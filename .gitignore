@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# IDE
+.idea/
+.vscode/
+
+# Keluaran eksperimen baru (hasil resmi ada di folder hasil/)
+kode_final/hasil_s1/
+kode_final/hasil_s3/
+kode_inkremen2/hasil_s2/
+kode_final/coba/
+kode_inkremen2/coba/
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
