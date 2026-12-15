@@ -1,0 +1,63 @@
+"""Warna dan gaya grafik yang dipakai di seluruh halaman.
+
+Setiap skenario punya SATU warna tetap di semua halaman, supaya penguji
+yang sudah mengenali "biru = DA murni" tidak tertukar saat pindah halaman.
+"""
+
+FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif'
+
+TINTA = "#191919"          # teks utama
+TINTA_2 = "#666666"        # teks sekunder (sumbu, legenda)
+GRID = "#e7e7e7"           # garis bantu
+SUMBU = "#c2c2c2"          # garis sumbu / rute yang tidak disorot
+PERMUKAAN = "#ffffff"
+
+# Warna per skenario (tiga slot pertama palet kategorikal yang lolos uji
+# buta warna untuk semua pasangan).
+WARNA_SKENARIO = {
+    "S1": "#257de0",   # biru   - DA murni
+    "S2": "#f47230",   # oranye - DA-ILS inkremen 2
+    "S3": "#00b894",   # tosca  - DA-ILS akhir
+}
+
+BAIK = "#0aac23"
+KRITIS = "#dc3c3d"
+
+
+def titik(warna):
+    """Bulatan kecil berwarna skenario, untuk diletakkan sebelum nama skenario."""
+    return f'<span class="titik" style="background:{warna}"></span>'
+
+
+def tata_letak(fig, tinggi=420, judul=None, legenda=True):
+    """Gaya dasar Plotly: latar putih, grid tipis, teks abu-abu."""
+    if judul:
+        fig.update_layout(title=dict(text=judul, font=dict(size=15, color=TINTA), x=0, xanchor="left"))
+    fig.update_layout(
+        height=tinggi,
+        font=dict(family=FONT, size=13, color=TINTA),
+        paper_bgcolor=PERMUKAAN,
+        plot_bgcolor=PERMUKAAN,
+        margin=dict(l=70, r=20, t=(80 if judul else 50) if legenda else (50 if judul else 20), b=60),
+        showlegend=legenda,
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0,
+                    font=dict(color=TINTA_2)),
+        hoverlabel=dict(bgcolor="white", bordercolor=SUMBU, font=dict(family=FONT, color=TINTA)),
+    )
+    sumbu = dict(gridcolor=GRID, linecolor=SUMBU, zeroline=False, showline=True, automargin=True,
+                 tickfont=dict(color=TINTA_2), title_font=dict(color=TINTA_2))
+    fig.update_xaxes(**sumbu)
+    fig.update_yaxes(**sumbu)
+    return fig
+
+
+CSS = """
+<style>
+.block-container {padding-top: 2rem; max-width: 1400px;}
+div[data-testid="stMetricValue"] {font-size: 1.6rem;}
+.kartu-skenario {padding: 0.4rem 0.9rem; margin-bottom: 0.4rem; border-left: 4px solid;}
+.kartu-skenario b {color: #191919;}
+.kartu-skenario span {color: #666666; font-size: 0.92rem;}
+.titik {display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px;}
+</style>
+"""

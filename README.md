@@ -132,3 +132,31 @@ S3 0,07% / 0,16% / 1,41%.
   final memakai `levy_mirjalili` di `dragonfly_optimizer.py`.
 - **Reprodusibilitas.** Dengan seed yang sama, hasilnya identik di komputer lain
   (sudah diuji, misalnya C104 = 889,40). Waktu komputasi tentu berbeda.
+
+## 6. Aplikasi Streamlit (untuk sidang)
+
+Aplikasi web untuk menampilkan hasil dan menjalankan algoritma secara langsung.
+Aplikasi ini hanya **mengimpor** kode di `kode_final/` dan `kode_inkremen2/`; tidak ada
+satu baris pun kode algoritma yang diubah.
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+Aplikasi terbuka di browser (`http://localhost:8501`). Isinya empat halaman:
+
+| Halaman | Isi |
+|---|---|
+| Ringkasan hasil | Rata-rata gap per kelas dan per instance untuk Skenario 1–3, total kendaraan, waktu komputasi. Dibaca dari `hasil/`. |
+| Peta rute | Peta rute DA murni dan DA-ILS berdampingan untuk instance yang sama; satu rute bisa disorot beserta urutan kunjungannya. |
+| Validasi solusi | Hasil `validate_solution`, muatan tiap rute, dan jadwal kunjungan terhadap jendela waktu tiap pelanggan. |
+| Demo langsung | Menjalankan DA murni / DA-ILS inkremen 2 / DA-ILS akhir pada satu instance, lalu menampilkan kurva konvergensi, jenis gerak capung, dan peta rute. |
+
+Pengaturan demo:
+- **Cepat**: kawanan kecil, selesai dalam ±3–30 detik untuk C1 dan R1 (C2 pada Skenario 3 ±1 menit). Untuk dipakai saat sidang.
+- **Sesuai naskah**: konfigurasi BAB V dengan seed 42. Hasilnya identik dengan angka di `hasil/` (misalnya C101 DA murni = 10 kendaraan, 852,95), tetapi butuh waktu menit sampai puluhan menit.
+- **Atur sendiri**: jumlah capung, iterasi, iterasi ILS, seed, dan jumlah seed bebas diatur.
+
+Halaman awal bisa langsung dibuka lewat alamat, misalnya `http://localhost:8501/?halaman=rute`
+(`ringkasan`, `rute`, `validasi`, `demo`).
