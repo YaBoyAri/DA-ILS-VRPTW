@@ -149,7 +149,7 @@ Aplikasi terbuka di browser (`http://localhost:8501`). Isinya empat halaman:
 | Halaman | Isi |
 |---|---|
 | Ringkasan hasil | Rata-rata gap per kelas dan per instance untuk Skenario 1–3, total kendaraan, waktu komputasi. Dibaca dari `hasil/`. |
-| Peta rute | Peta rute DA murni dan DA-ILS berdampingan untuk instance yang sama; satu rute bisa disorot beserta urutan kunjungannya. |
+| Peta rute | Peta rute DA murni dan DA-ILS berdampingan untuk instance yang sama, dengan warna dan keterangan berbeda untuk tiap rute; satu rute bisa disorot beserta urutan kunjungannya. |
 | Validasi solusi | Hasil `validate_solution`, muatan tiap rute, dan jadwal kunjungan terhadap jendela waktu tiap pelanggan. |
 | Demo langsung | Menjalankan DA murni / DA-ILS inkremen 2 / DA-ILS akhir pada satu instance, lalu menampilkan kurva konvergensi, jenis gerak capung, dan peta rute. |
 

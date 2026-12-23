@@ -20,6 +20,15 @@ WARNA_SKENARIO = {
     "S3": "#00b894",   # tosca  - DA-ILS akhir
 }
 
+# Warna per rute di peta rute. Sepuluh warna pertama paling mudah dibedakan,
+# jadi kelas C1 dan C2 (paling banyak 10 rute) hanya memakai bagian itu.
+WARNA_RUTE = [
+    "#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
+    "#8c564b", "#e377c2", "#17becf", "#bcbd22", "#1b3a6b",
+    "#f2b701", "#00664b", "#8b0a50", "#6ec6ff", "#a6d854",
+    "#ff9da7", "#5b3fd6", "#c08552", "#00a58e", "#e6007e",
+]
+
 BAIK = "#0aac23"
 KRITIS = "#dc3c3d"
 

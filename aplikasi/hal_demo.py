@@ -170,4 +170,4 @@ def _tampilkan_hasil(h):
     with kanan:
         st.markdown("**Peta rute hasil**")
         routes = [r for r in best["routes"] if r]
-        st.plotly_chart(grafik.peta_rute(inst, routes, warna, tinggi=480), theme=None, use_container_width=True)
+        st.plotly_chart(grafik.peta_rute(inst, routes, tinggi=480), theme=None, use_container_width=True)
