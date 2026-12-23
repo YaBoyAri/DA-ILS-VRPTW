@@ -41,7 +41,9 @@ sys.path.insert(0, KODE_FINAL)
 
 from dragonfly_vrptw import (load_instance, vehicle_policy, decode,  # noqa: E402
                              _base_priority, fitness, validate_solution)
+# pyrefly: ignore
 from dragonfly_optimizer import run_dragonfly  # noqa: E402
+# pyrefly: ignore
 from local_search import reduce_vehicles_once, solution_fitness  # noqa: E402
 
 # "run experiment.py" memakai spasi pada namanya, jadi dimuat lewat importlib
