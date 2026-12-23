@@ -55,9 +55,20 @@ CSS = """
 <style>
 .block-container {padding-top: 2rem; max-width: 1400px;}
 div[data-testid="stMetricValue"] {font-size: 1.6rem;}
-.kartu-skenario {padding: 0.4rem 0.9rem; margin-bottom: 0.4rem; border-left: 4px solid;}
-.kartu-skenario b {color: #191919;}
-.kartu-skenario span {color: #666666; font-size: 0.92rem;}
+.baris-kartu {display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1.25rem;}
+.kartu-skenario {border: 1px solid #e7e7e7; border-radius: 10px; padding: 1.25rem 1.4rem; color: #191919;}
+.kartu-nomor {font-size: 0.9rem; color: #666666;}
+.kartu-nama {font-size: 1.2rem; font-weight: 600; line-height: 1.4;}
+.kartu-gap {font-size: 2.6rem; font-weight: 600; line-height: 1.1; margin-top: 1rem;}
+.kartu-ket {font-size: 0.9rem; color: #666666; margin-top: 0.2rem;}
+.kartu-skenario dl.kartu-rinci {margin: 1.1rem 0; padding: 0;}
+.kartu-rinci > div {display: flex; justify-content: space-between; align-items: baseline;
+                    padding: 0.45rem 0; border-top: 1px solid #e7e7e7;}
+.kartu-rinci > div:last-child {border-bottom: 1px solid #e7e7e7;}
+.kartu-skenario .kartu-rinci dt {margin: 0; font-size: 0.95rem; font-weight: 400; color: #666666;}
+.kartu-skenario .kartu-rinci dd {margin: 0; font-size: 1.05rem; font-weight: 600; font-variant-numeric: tabular-nums;}
+.kartu-uraian {font-size: 0.92rem; line-height: 1.55; color: #666666;}
+.utuh {white-space: nowrap;}
 .titik {display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px;}
 </style>
 """

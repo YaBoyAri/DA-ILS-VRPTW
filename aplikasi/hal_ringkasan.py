@@ -13,21 +13,8 @@ def tampilkan():
 
     df = tabel_hasil()
 
-    kol = st.columns(3)
-    for k, (kode, s) in zip(kol, SKENARIO.items()):
-        sub = df[df["skenario"] == kode]
-        with k:
-            st.markdown(
-                f'<div class="kartu-skenario" style="border-left-color:{WARNA_SKENARIO[kode]}">'
-                f'<b>{titik(WARNA_SKENARIO[kode])}{s["nama"]} · {s["pendek"]}</b>'
-                f'<br><span>{s["uraian"]}</span></div>',
-                unsafe_allow_html=True,
-            )
-            a, b = st.columns(2)
-            a.metric("Rata-rata gap", f"{sub['gap_percent'].mean():.2f}%")
-            b.metric("Sama dengan BKS", f"{(sub['gap_percent'].abs() <= 0.005).sum()} / {len(sub)}")
-            a.metric("Total kendaraan", int(sub["n_vehicles"].sum()))
-            b.metric("Semua solusi valid", "Ya" if sub["valid"].all() else "Tidak")
+    kartu = "".join(kartu_skenario(kode, df[df["skenario"] == kode]) for kode in SKENARIO)
+    st.markdown(f'<div class="baris-kartu">{kartu}</div>', unsafe_allow_html=True)
 
     st.divider()
 
@@ -71,6 +58,30 @@ def tampilkan():
 
     with st.expander("Tabel lengkap per instance", expanded=False):
         st.dataframe(tabel_lebar(tampil), use_container_width=True, hide_index=True)
+
+
+def kartu_skenario(kode, sub):
+    """Kartu HTML satu skenario. Angka diletakkan di atas uraian supaya angka
+    ketiga skenario tetap sejajar walaupun panjang uraiannya berbeda."""
+    s = SKENARIO[kode]
+    n = len(sub)
+    angka = [
+        ("Sama dengan BKS", f"{(sub['gap_percent'].abs() <= 0.005).sum()} / {n}"),
+        ("Total kendaraan", f"{sub['n_vehicles'].sum()}"),
+        ("Solusi valid", f"{sub['valid'].sum()} / {n}"),
+    ]
+    rinci = "".join(f"<div><dt>{nama}</dt><dd>{nilai}</dd></div>" for nama, nilai in angka)
+    uraian = s["uraian"].replace("2-opt", '<span class="utuh">2-opt</span>')
+    return (
+        '<div class="kartu-skenario">'
+        f'<div class="kartu-nomor">{titik(WARNA_SKENARIO[kode])}{s["nama"]}</div>'
+        f'<div class="kartu-nama">{s["pendek"]}</div>'
+        f'<div class="kartu-gap">{sub["gap_percent"].mean():.2f}%</div>'
+        '<div class="kartu-ket">Rata-rata gap terhadap BKS</div>'
+        f'<dl class="kartu-rinci">{rinci}</dl>'
+        f'<div class="kartu-uraian">{uraian}</div>'
+        '</div>'
+    )
 
 
 def tabel_lebar(df):
