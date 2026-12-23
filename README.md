@@ -1,7 +1,9 @@
 # Proyek Skripsi: Hibridisasi Dragonfly Algorithm dan Iterated Local Search untuk VRPTW
 
 Paket ini berisi kode akhir yang menghasilkan angka di BAB V, beserta hasil Skenario 1–3.
-Kode tidak diubah sedikit pun dari versi yang dipakai untuk eksperimen.
+Kode algoritma dan pengendali eksperimen tidak diubah sedikit pun dari versi yang dipakai
+untuk eksperimen. Satu-satunya perubahan ada di `visualize_routes.py` (judul gambar, lihat
+Langkah 5), yang hanya menggambar dari JSON dan tidak memengaruhi angka hasil.
 
 ## 1. Isi paket
 
@@ -80,6 +82,14 @@ Ikuti alur satu kali eksperimen (sama dengan Gambar IV-1):
 
 ### Langkah 5 — `visualize_routes.py`
 Membaca `routes/*.json` dan menggambar ulang peta tanpa menjalankan algoritma.
+Judul gambar diatur dengan `--label` (sebelumnya judulnya selalu "DA murni", apa pun
+skenarionya). Contoh menggambar ulang hasil tiap skenario, dari folder `kode_final`:
+
+```bash
+python visualize_routes.py --method pure --label "Skenario 1 - DA murni" --routes_dir ../hasil/skenario1_DA_murni/routes --out_dir ../hasil/skenario1_DA_murni/gambar
+python visualize_routes.py --method ils --label "Skenario 2 - DA-ILS inkremen 2" --routes_dir ../hasil/skenario2_DA-ILS_inkremen2/routes_ils --out_dir ../hasil/skenario2_DA-ILS_inkremen2/gambar
+python visualize_routes.py --method ils --label "Skenario 3 - DA-ILS akhir" --routes_dir ../hasil/skenario3_DA-ILS_final/routes_ils --out_dir ../hasil/skenario3_DA-ILS_final/gambar
+```
 
 ## 3. Cara menjalankan
 
