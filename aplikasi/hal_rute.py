@@ -8,7 +8,8 @@ from .gaya import WARNA_SKENARIO, titik
 def tampilkan():
     st.title("Peta rute: DA murni vs DA-ILS")
     st.caption("Rute dibaca dari berkas JSON hasil eksperimen, jadi algoritma tidak dijalankan ulang. "
-               "Arahkan kursor ke titik untuk melihat detail pelanggan.")
+               "Arahkan kursor ke titik untuk melihat detail pelanggan dan rutenya, atau ke panah "
+               "untuk melihat detail rute.")
 
     a, b = st.columns([1, 3])
     instances = daftar_instance()
@@ -46,9 +47,11 @@ def tampilkan():
 
             opsi = ["Semua rute"] + [f"Rute {i + 1} ({len(r)} pelanggan)" for i, r in enumerate(routes)]
             sorot = opsi.index(st.selectbox("Sorot rute", opsi, key=f"sorot_{kode}_{nama}"))
-            st.plotly_chart(grafik.peta_rute(inst, routes, WARNA_SKENARIO[kode],
-                                             sorot=None if sorot == 0 else sorot - 1),
+            st.plotly_chart(grafik.peta_rute(inst, routes, sorot=None if sorot == 0 else sorot - 1,
+                                             kolom_legenda={1: 0, 2: 2}.get(len(pilihan), 1)),
                             theme=None, use_container_width=True)
 
-    st.caption(f"BKS {nama}: {nilai_bks}. Pilih satu rute di *Sorot rute* untuk menebalkannya; "
-               "angka di titiknya adalah urutan kunjungan.")
+    st.caption(f"BKS {nama}: {nilai_bks}. Angka di titik adalah nomor pelanggan, dan keterangan rute berisi "
+               "jumlah pelanggan serta muatan/kapasitas. Pilih satu rute di *Sorot rute* untuk menebalkannya; "
+               "angka di titiknya berubah menjadi urutan kunjungan. Warna hanya membedakan rute dalam satu peta, "
+               "jadi warna yang sama di dua peta bukan berarti rutenya sama.")

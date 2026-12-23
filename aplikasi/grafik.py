@@ -4,7 +4,7 @@ import numpy as np
 import plotly.graph_objects as go
 
 from .data import KELAS, SKENARIO, label
-from .gaya import SUMBU, TINTA, TINTA_2, GRID, WARNA_SKENARIO, tata_letak
+from .gaya import SUMBU, TINTA, TINTA_2, GRID, WARNA_RUTE, WARNA_SKENARIO, tata_letak
 
 
 # ----------------------------------------------------------------------
@@ -52,50 +52,82 @@ def gap_per_instance(df):
 # Peta rute
 # ----------------------------------------------------------------------
 
-def peta_rute(inst, routes, warna, sorot=None, tinggi=560):
-    """Peta rute. Tanpa sorotan: semua rute digambar dengan warna skenario
-    sehingga struktur dan persilangan rute terlihat. Dengan sorotan: satu rute
-    tebal berwarna beserta nomor urut kunjungannya, rute lain abu-abu."""
+def peta_rute(inst, routes, sorot=None, tinggi=560, kolom_legenda=2):
+    """Peta rute: satu warna per rute, panah arah tempuh, nomor pelanggan, dan
+    keterangan tiap rute (jumlah pelanggan dan muatan).
+
+    Dengan `sorot`, satu rute ditebalkan dan titiknya diberi nomor urut
+    kunjungan, sedangkan rute lain menjadi abu-abu. `kolom_legenda` = jumlah
+    kolom keterangan di bawah peta; 0 berarti keterangan di kanan peta."""
     fig = go.Figure()
     xy = inst.coords
-    for i, route in enumerate(routes):
+    # Rute yang disorot digambar terakhir supaya tidak tertutup rute lain.
+    for i in sorted(range(len(routes)), key=lambda i: i == sorot):
+        route = list(routes[i])
         if not route:
             continue
-        titik = [0] + list(route) + [0]
         aktif = sorot is None or sorot == i
-        if sorot is None:
-            w_garis, w, lebar, op = warna, warna, 1.6, 0.9
-        elif aktif:
-            w_garis, w, lebar, op = warna, warna, 3.0, 1.0
-        else:
-            w_garis, w, lebar, op = SUMBU, SUMBU, 1.0, 0.8
+        warna = WARNA_RUTE[i % len(WARNA_RUTE)] if aktif else SUMBU
+        jalur = [0] + route + [0]
+        muatan = f"{sum(inst.demand[c] for c in route):.0f}/{inst.capacity:.0f}"
+        jarak = sum(inst.dist[a, b] for a, b in zip(jalur[:-1], jalur[1:]))
+        detail = f"{len(route)} pelanggan, muatan {muatan}, jarak {jarak:.2f}"
+        grup = dict(legendgroup=f"rute{i}", legendrank=i + 1)
+
         fig.add_scatter(
-            x=xy[titik, 0], y=xy[titik, 1], mode="lines", line=dict(color=w_garis, width=lebar),
-            opacity=op, hoverinfo="skip", showlegend=False,
+            x=xy[jalur, 0], y=xy[jalur, 1], mode="lines", hoverinfo="skip",
+            name=f"Rute {i + 1} ({len(route)} pelanggan, {muatan})",
+            line=dict(color=warna, width=1.8 if sorot is None else 3.0 if aktif else 1.0,
+                      dash="solid" if i < len(WARNA_RUTE) else "dash"),
+            **grup,
         )
-        info = np.array([[c, i + 1, k + 1, inst.demand[c], inst.ready_time[c], inst.due_time[c]]
+        if aktif:
+            # Panah di tengah segmen; segmen sangat pendek dilewati supaya tidak menumpuk.
+            awal, akhir = xy[jalur[:-1]], xy[jalur[1:]]
+            geser = akhir - awal
+            cukup = np.hypot(geser[:, 0], geser[:, 1]) >= 4
+            tengah = ((awal + akhir) / 2)[cukup]
+            fig.add_scatter(
+                x=tengah[:, 0], y=tengah[:, 1], mode="markers", showlegend=False,
+                marker=dict(symbol="triangle-up", size=9 if sorot is None else 12, color=warna,
+                            angle=np.degrees(np.arctan2(geser[cukup, 0], geser[cukup, 1]))),
+                hovertemplate=f"<b>Rute {i + 1}</b><br>" + detail.replace(", ", "<br>") + "<extra></extra>",
+                **grup,
+            )
+        info = np.array([[c, k + 1, inst.demand[c], inst.ready_time[c], inst.due_time[c]]
                          for k, c in enumerate(route)])
+        nomor = [str(c) for c in route] if sorot is None else [str(k + 1) for k in range(len(route))]
         fig.add_scatter(
-            x=xy[route, 0], y=xy[route, 1],
-            mode="markers+text" if (sorot is not None and aktif) else "markers",
-            text=[str(k + 1) for k in range(len(route))] if aktif and sorot is not None else None,
-            textposition="top center", textfont=dict(size=11, color=TINTA),
-            marker=dict(size=9 if aktif else 7, color=w, line=dict(width=1.5, color="white")),
+            x=xy[route, 0], y=xy[route, 1], mode="markers+text" if aktif else "markers",
+            text=nomor if aktif else None, textposition="top right" if sorot is None else "top center",
+            textfont=dict(size=9 if sorot is None else 12, color=TINTA_2 if sorot is None else TINTA),
+            marker=dict(size=8 if sorot is None else 10 if aktif else 7, color=warna),
             customdata=info, showlegend=False,
             hovertemplate="<b>Pelanggan %{customdata[0]:.0f}</b><br>"
-                          "Rute %{customdata[1]:.0f}, kunjungan ke-%{customdata[2]:.0f}<br>"
-                          "Permintaan %{customdata[3]:.0f}<br>"
-                          "Jendela waktu [%{customdata[4]:.0f}, %{customdata[5]:.0f}]<extra></extra>",
+                          f"Rute {i + 1}, kunjungan ke-%{{customdata[1]:.0f}}<br>"
+                          "Permintaan %{customdata[2]:.0f}<br>"
+                          "Jendela waktu [%{customdata[3]:.0f}, %{customdata[4]:.0f}]<br>"
+                          f"<br><b>Rute {i + 1}</b>: {detail}<extra></extra>",
+            **grup,
         )
     fig.add_scatter(
-        x=[xy[0, 0]], y=[xy[0, 1]], mode="markers+text", text=["Depot"], textposition="bottom center",
-        textfont=dict(color=TINTA, size=12),
-        marker=dict(symbol="square", size=15, color=TINTA, line=dict(width=2, color="white")),
-        hovertemplate="<b>Depot</b><extra></extra>", showlegend=False,
+        x=[xy[0, 0]], y=[xy[0, 1]], mode="markers", name="Depot", legendrank=len(routes) + 1,
+        marker=dict(symbol="square", size=16, color=TINTA, line=dict(width=2, color="white")),
+        hovertemplate="<b>Depot</b><extra></extra>",
     )
-    fig.update_yaxes(scaleanchor="x", scaleratio=1, title="Y")
-    fig.update_xaxes(title="X")
-    return tata_letak(fig, tinggi=tinggi, legenda=False)
+    fig.update_yaxes(scaleanchor="x", scaleratio=1, title="Koordinat Y")
+    fig.update_xaxes(title="Koordinat X")
+    baris = -(-(len(routes) + 1) // kolom_legenda) if kolom_legenda else 0
+    tata_letak(fig, tinggi=tinggi + 20 * baris)
+    fig.update_layout(margin=dict(l=60, r=10, t=20, b=60))
+    if kolom_legenda:
+        fig.update_layout(legend=dict(orientation="h", x=0, xanchor="left", y=0, yref="container",
+                                      yanchor="bottom", entrywidth=205, tracegroupgap=0, font=dict(size=11)),
+                          margin_b=70 + 20 * baris)
+    else:
+        fig.update_layout(legend=dict(orientation="v", x=1.01, xanchor="left", y=0.5, yanchor="middle",
+                                      tracegroupgap=0, font=dict(size=12)))
+    return fig
 
 
 # ----------------------------------------------------------------------
