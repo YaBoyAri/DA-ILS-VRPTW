@@ -21,6 +21,12 @@ Cara pakai:
     # gambar semua instance yang sudah ada JSON rutenya
     python visualize_routes.py --data_dir Datasets --routes_dir hasil/routes --out_dir hasil
 
+    # judul gambar mengikuti --label (default: "DA murni" untuk --method pure,
+    # "DA-ILS" untuk --method ils), misalnya untuk hasil Skenario 3:
+    python visualize_routes.py --method ils --label "Skenario 3 - DA-ILS akhir" \
+        --routes_dir ../hasil/skenario3_DA-ILS_final/routes_ils \
+        --out_dir ../hasil/skenario3_DA-ILS_final/gambar
+
 Catatan: jika instance yang diminta BELUM pernah dijalankan lewat
 `run experiment.py` (belum ada file JSON-nya di --routes_dir), script
 ini tidak bisa menggambarnya - jalankan dulu `run experiment.py`
@@ -48,7 +54,7 @@ plot_routes = _run_experiment_mod.plot_routes
 from dragonfly_vrptw import load_instance, BKS_TABLE
 
 
-def visualize(data_dir, routes_dir, out_dir, instances=None):
+def visualize(data_dir, routes_dir, out_dir, instances=None, label="DA murni"):
     os.makedirs(out_dir, exist_ok=True)
 
     if instances is None:
@@ -77,10 +83,10 @@ def visualize(data_dir, routes_dir, out_dir, instances=None):
 
         inst = load_instance(csv_path)
         bks = BKS_TABLE.get(name)
-        gap = ((data["total_distance"] - bks) / bks * 100) if bks else None
+        gap = (round((data["total_distance"] - bks) / bks * 100, 2) + 0.0) if bks else None
 
         title = (
-            f"Rute Pengangkutan Sampah - {name} (DA murni)\n"
+            f"Rute {name} ({label})\n"
             f"Kendaraan={data['n_vehicles']}, Jarak={data['total_distance']:.2f}"
             + (f", Gap thd BKS={gap:+.2f}%" if gap is not None else "")
         )
@@ -100,6 +106,9 @@ if __name__ == "__main__":
                               "atau 'hasil/routes_ils' (metode ils), tergantung --method.")
     parser.add_argument("--method", type=str, choices=["pure", "ils"], default="pure",
                          help="Menentukan folder default --routes_dir kalau tidak diisi manual.")
+    parser.add_argument("--label", type=str, default=None,
+                         help="Nama metode/skenario di judul gambar. Default: 'DA murni' "
+                              "untuk --method pure, 'DA-ILS' untuk --method ils.")
     parser.add_argument("--out_dir", type=str, default="hasil",
                          help="Folder tujuan penyimpanan gambar PNG")
     parser.add_argument("--instances", type=str, nargs="*", default=None,
@@ -110,4 +119,5 @@ if __name__ == "__main__":
     routes_dir = args.routes_dir or os.path.join(
         "hasil", "routes" if args.method == "pure" else "routes_ils"
     )
-    visualize(args.data_dir, routes_dir, args.out_dir, args.instances)
+    label = args.label or ("DA murni" if args.method == "pure" else "DA-ILS")
+    visualize(args.data_dir, routes_dir, args.out_dir, args.instances, label)
