@@ -1,11 +1,12 @@
 """
 Skrip ini menjalankan dua kelompok pengujian pada Subbab 4.2.4:
 
-  Bagian 1 - Uji fungsional modul (Tabel IV-11, U-01 sampai U-07)
+  Bagian 1 - Uji fungsional modul (Tabel IV-11, U-01 sampai U-07 dan U-13)
   Bagian 2 - Validasi seluruh solusi akhir yang tersimpan (Tabel IV-12)
 
 Uji U-08 sampai U-12 (halaman antarmuka Streamlit) diperiksa melalui
-peramban, sehingga tidak termasuk dalam skrip ini.
+peramban, sehingga tidak termasuk dalam skrip ini. U-13 (fungsi fitness)
+ditambahkan setelah U-12 agar penomoran uji yang sudah dirujuk naskah tetap.
 
 Cara menjalankan (dari folder utama proyek, sejajar dengan app.py):
 
@@ -212,6 +213,46 @@ def u07_end_to_end():
         shutil.rmtree(folder, ignore_errors=True)
 
 
+def u13_fitness():
+    # Nilai harapan dihitung manual dari Persamaan II-9 (F = 5000 E + 1000 K + D),
+    # bukan dari konstanta di kode, sehingga perubahan bobot ikut terdeteksi.
+    ket, lulus = [], True
+
+    # (1) Rumus: E = 0, K = 10, D = 828,94 -> F = 10828,94
+    f = fitness(None, 828.94, 10, 0)
+    ok = abs(f - 10828.94) < 1e-6
+    lulus &= ok
+    ket.append(f"rumus {f:.2f} (harapan 10828.94)")
+
+    # (2) Hierarki: 10 kendaraan/jarak 900 lebih baik daripada 11 kendaraan/jarak 850
+    ok = fitness(None, 900.0, 10, 0) < fitness(None, 850.0, 11, 0)
+    lulus &= ok
+    ket.append(f"hierarki kendaraan {'terjaga' if ok else 'RUSAK'}")
+
+    # (3) Penalti K_max pada solusi nyata: solusi C101 skenario 3 (10 rute)
+    #     dipecah satu rutenya menjadi dua -> 11 rute, E = 1 terhadap K_max = 10
+    inst = muat("C101")
+    k_max, vf = vehicle_policy(inst.name)
+    with open(os.path.join(HASIL, "skenario3_DA-ILS_final", "routes_ils", "C101.json")) as fj:
+        routes = json.load(fj)["routes"]
+    f10, d10, nv10 = solution_fitness(routes, inst, k_max, vf)
+    r = routes[0]
+    pecah = [r[:len(r) // 2], r[len(r) // 2:]] + routes[1:]
+    f11, d11, nv11 = solution_fitness(pecah, inst, k_max, vf)
+    ok = (nv10 == 10 and abs(f10 - (10 * 1000 + d10)) < 1e-6
+          and nv11 == 11 and abs(f11 - (5000 + 11 * 1000 + d11)) < 1e-6)
+    lulus &= ok
+    ket.append(f"C101 10 rute F={f10:.2f}, 11 rute F={f11:.2f} (penalti 5000 "
+               f"{'dikenakan' if ok else 'TIDAK SESUAI'})")
+
+    # (4) Mode vehicles_first=False mengabaikan suku jumlah kendaraan
+    ok = abs(fitness(None, 850.0, 11, 0, vehicles_first=False) - 850.0) < 1e-6
+    lulus &= ok
+    ket.append(f"vehicles_first=False {'sesuai' if ok else 'TIDAK SESUAI'}")
+
+    catat("U-13", "fitness", lulus, "; ".join(ket))
+
+
 # ======================================================================
 # BAGIAN 2 - VALIDASI SELURUH SOLUSI AKHIR YANG TERSIMPAN
 # ======================================================================
@@ -257,11 +298,11 @@ if __name__ == "__main__":
     print("BAGIAN 1 - UJI FUNGSIONAL MODUL (Tabel IV-11)")
     print("=" * 70)
     for uji in (u01_load_instance, u02_vehicle_policy, u03_decode, u04_validate_solution,
-                u05_reduce_vehicles_once, u06_reprodusibilitas, u07_end_to_end):
+                u05_reduce_vehicles_once, u06_reprodusibilitas, u07_end_to_end, u13_fitness):
         try:
             uji()
         except Exception as e:  # satu uji gagal tidak menghentikan uji lain
-            catat("U-0" + uji.__name__[2], uji.__name__[4:], False, f"error: {e}")
+            catat("U-" + uji.__name__[1:3], uji.__name__[4:], False, f"error: {e}")
 
     print()
     print("=" * 70)
