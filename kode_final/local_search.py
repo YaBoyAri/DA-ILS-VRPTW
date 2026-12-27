@@ -290,7 +290,7 @@ def reduce_vehicles_once(routes, inst, attempts=3):
 def reduce_vehicles(routes, inst, max_passes=50):
     """Versi menyeluruh: ULANGI reduce_vehicles_once selama jumlah rute
     masih berkurang, sampai mentok (tidak ada rute lagi yang bisa
-    dihapus). Lebih mahal, dipakai sekali di awal & akhir ILS penuh
+    dihapus). Lebih mahal, dipakai sekali di awal ILS penuh
     (bukan di tiap iterasi) untuk 'bersih-bersih' menyeluruh."""
     routes = local_search(routes, inst)
     for _ in range(max_passes):
@@ -304,7 +304,6 @@ def reduce_vehicles(routes, inst, max_passes=50):
 # ----------------------------------------------------------------------
 # PERTURBASI: DOUBLE-BRIDGE (diadaptasi untuk multi-rute)
 # ----------------------------------------------------------------------
-
 def perturb_double_bridge(routes, inst, rng):
     """
     Double-bridge move (Lourenco, Martin & Stutzle 2003), standar untuk
