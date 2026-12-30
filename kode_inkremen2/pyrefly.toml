@@ -1,0 +1,4 @@
+# Hanya untuk pemeriksa kode di editor (Pyrefly); tidak memengaruhi program.
+# Folder ini memakai versi modulnya sendiri.
+preset = "basic"
+search-path = ["."]
