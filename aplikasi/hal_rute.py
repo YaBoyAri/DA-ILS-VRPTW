@@ -49,7 +49,7 @@ def tampilkan():
             sorot = opsi.index(st.selectbox("Sorot rute", opsi, key=f"sorot_{kode}_{nama}"))
             st.plotly_chart(grafik.peta_rute(inst, routes, sorot=None if sorot == 0 else sorot - 1,
                                              kolom_legenda={1: 0, 2: 2}.get(len(pilihan), 1)),
-                            theme=None, use_container_width=True)
+                            theme=None, use_container_width=True, key=f"peta_{kode}_{nama}")
 
     st.caption(f"BKS {nama}: {nilai_bks}. Angka di titik adalah nomor pelanggan, dan keterangan rute berisi "
                "jumlah pelanggan serta muatan/kapasitas. Pilih satu rute di *Sorot rute* untuk menebalkannya; "
