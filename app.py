@@ -1,4 +1,4 @@
-"""Aplikasi Streamlit untuk sidang skripsi
+"""Aplikasi Streamlit
 Hibridisasi Dragonfly Algorithm dan Iterated Local Search untuk VRPTW.
 
 Jalankan dari folder ini:

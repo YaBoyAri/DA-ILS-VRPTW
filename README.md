@@ -143,7 +143,7 @@ S3 0,07% / 0,16% / 1,41%.
 - **Reprodusibilitas.** Dengan seed yang sama, hasilnya identik di komputer lain
   (sudah diuji, misalnya C104 = 889,40). Waktu komputasi tentu berbeda.
 
-## 6. Aplikasi Streamlit (untuk sidang)
+## 6. Aplikasi Streamlit
 
 Aplikasi web untuk menampilkan hasil dan menjalankan algoritma secara langsung.
 Aplikasi ini hanya **mengimpor** kode di `kode_final/` dan `kode_inkremen2/`; tidak ada
@@ -164,7 +164,7 @@ Aplikasi terbuka di browser (`http://localhost:8501`). Isinya empat halaman:
 | Demo langsung | Menjalankan DA murni / DA-ILS inkremen 2 / DA-ILS akhir pada satu instance, lalu menampilkan kurva konvergensi, jenis gerak capung, dan peta rute. |
 
 Pengaturan demo:
-- **Cepat**: kawanan kecil, selesai dalam ±3–30 detik untuk C1 dan R1 (C2 pada Skenario 3 ±1 menit). Untuk dipakai saat sidang.
+- **Cepat**: kawanan kecil, selesai dalam ±3–30 detik untuk C1 dan R1 (C2 pada Skenario 3 ±1 menit).
 - **Sesuai naskah**: konfigurasi BAB V dengan seed 42. Hasilnya identik dengan angka di `hasil/` (misalnya C101 DA murni = 10 kendaraan, 852,95), tetapi butuh waktu menit sampai puluhan menit.
 - **Atur sendiri**: jumlah capung, iterasi, iterasi ILS, seed, dan jumlah seed bebas diatur.
 

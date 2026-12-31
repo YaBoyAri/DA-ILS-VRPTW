@@ -1,7 +1,7 @@
 """Warna dan gaya grafik yang dipakai di seluruh halaman.
 
-Setiap skenario punya SATU warna tetap di semua halaman, supaya penguji
-yang sudah mengenali "biru = DA murni" tidak tertukar saat pindah halaman.
+Setiap skenario punya SATU warna tetap di semua halaman, supaya
+"biru = DA murni" tidak tertukar saat pindah halaman.
 """
 
 FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif'

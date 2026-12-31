@@ -8,7 +8,7 @@ from .data import (KODE_FINAL, SKENARIO, bks, daftar_instance, dari_label, konfi
                    modul_kode, modul_skenario, muat_instance, tabel_hasil)
 from .gaya import WARNA_SKENARIO
 
-PRESET = ["Cepat (untuk demo sidang)", "Sesuai naskah (BAB V)", "Atur sendiri"]
+PRESET = ["Cepat","Sesuai naskah (BAB V)", "Atur sendiri"]
 
 
 def tampilkan():
@@ -48,9 +48,6 @@ def tampilkan():
             + f", seed {seeds[0]}" + (f"–{seeds[-1]}" if len(seeds) > 1 else ""))
     perkiraan = _perkiraan_detik(kode, nama, cfg, naskah, ils_iters, len(seeds), pakai_ils)
     st.markdown(f"**{teks}** · perkiraan waktu ±{_format_waktu(perkiraan)}")
-    if perkiraan > 60:
-        st.warning("Pengaturan ini butuh waktu lama. Untuk sidang, pakai pengaturan *Cepat*, "
-                   "lalu tunjukkan angka lengkapnya di halaman Ringkasan.", icon="⏱️")
 
     if st.button("▶ Jalankan", type="primary"):
         st.session_state["demo"] = _jalankan(kode, nama, cfg, ils_iters, seeds, pakai_ils)
@@ -164,9 +161,7 @@ def _tampilkan_hasil(h):
     with kiri:
         st.markdown("**Jenis gerak capung**")
         st.plotly_chart(grafik.jenis_gerak(best["gerak"], warna), theme=None, use_container_width=True)
-        st.caption("Banyaknya langkah tiap jenis gerak selama iterasi DA (seed terbaik). "
-                   "Ini menunjukkan perilaku separation, alignment, cohesion, food, enemy, "
-                   "dan Lévy flight benar-benar terjadi.")
+        st.caption("Banyaknya langkah tiap jenis gerak selama iterasi DA (seed terbaik).")
     with kanan:
         st.markdown("**Peta rute hasil**")
         routes = [r for r in best["routes"] if r]
